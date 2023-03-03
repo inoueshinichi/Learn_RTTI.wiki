@@ -86,7 +86,7 @@ IExtraDefence* pIExtraDefence = dynamic_cast<IExtraDefence*>(pIExtraAttack);
 
 ## typeid演算子
 適用先のオブジェクトの型についての情報を返す. 重要な情報は下記の2つ
-1. ユーザーが読めるクラス名 (MSVCは直接ユーザーが見てわかるが, MSVC以外のGNUやClang系はデマングルが必要)
+1. ユーザーが読めるクラス名 (MSVCは直接ユーザーが見てわかるが, MSVC以外のGNUやClangのUnix系はデマングルが必要)
 2. C++Versionのクラス名
 
 ```
@@ -108,4 +108,32 @@ if (info1 == info2)
 if (typeid(*pEntity) == typeid(GameSecretBossEnemy))
     // オブジェクト *pEntityの実態クラスはGameSecretBossEnemy.
 
+```
+
+## Unix系のデマングル
++ デマングル用関数は, libstdc++ライブラリに含まれる.
++ #include<cxxabi.h>ヘッダが必要
+```
+ #if __has_include(<cxxabi.h>)
+            #include <cxxabi.h>
+            #define DEMANGLE_LOG(message, singleton)                                                         \
+            std::string class_name;                                                                          \
+            const std::type_info &type_id = typeid(singleton); /* RTTI */                                    \
+            int stat{-1};                                                                                    \
+            char *name = abi::__cxa_demangle(type_id.name(), 0, 0, &stat); /* デマングル */                    \
+            if (name != nullptr)                                                                             \
+            {                                                                                                \
+                if (stat == 0) /* success: stat == 0 */                                                      \
+                {                                                                                            \
+                    class_name = name;                                                                       \
+                    std::cout << "[" << #message << "] a class name `" << class_name << "`" << std::endl;    \
+                    ::free(name);                                                                            \
+                }                                                                                            \
+            }                                                                                                \
+            if (stat != 0)                                                                                   \
+            {                                                                                                \
+                std::cout << "[" << #message << "] a singleton `" <<                                         \
+                    typeid(SINGLETON).name() << "`" << std::endl;                                            \
+            }
+#endif
 ```
