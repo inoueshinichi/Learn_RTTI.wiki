@@ -83,3 +83,29 @@ GameBossEnemy* pBossEnemy = dynamic_cast<GameBossEnemy*>(pIExtraAttack); // OK(�
 IExtraAttack* pIExtraAttack = new IExtraAttack();
 IExtraDefence* pIExtraDefence = dynamic_cast<IExtraDefence*>(pIExtraAttack);
 ```
+
+## typeid演算子
+適用先のオブジェクトの型についての情報を返す. 重要な情報は下記の2つ
+1. ユーザーが読めるクラス名 (MSVCは直接ユーザーが見てわかるが, MSVC以外のGNUやClang系はデマングルが必要)
+2. C++Versionのクラス名
+
+```
+GameSecretBossEnemy* pSecretBossEnemy = new GameSecretBossEnemy();
+GameEnemy* pEnemy = dynamic_cast<GameEnemy*>(pSecretBossEnemy);
+
+// type_info
+const type_info& info = typeid(*pEnemy);
+std::cout << type_info.name() << std::cout; // ClassName: GameSecretBossEnemy
+
+// クラス型の比較
+const type_info& info1 = typeid(*pObj1);
+const type_info& info2 = typeid(*pObj2);
+if (info1 == info2)
+    // この2つは同じ型. 何らかの処理
+
+
+// 型名の比較に使える
+if (typeid(*pEntity) == typeid(GameSecretBossEnemy))
+    // オブジェクト *pEntityの実態クラスはGameSecretBossEnemy.
+
+```
