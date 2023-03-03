@@ -1,4 +1,3 @@
-# C++標準のRTTIシステム
 1. dynamic_cast演算子
 2. typeid演算子
 
